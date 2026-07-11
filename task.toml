@@ -1,0 +1,32 @@
+artifacts = ["/app/report.json"]
+
+[task]
+name = "dynamo/log-report"
+description = "Parse an Apache-style access log into a small JSON summary report."
+
+[metadata]
+category = "data_processing_and_etl"
+subcategory = "text_processing"
+task_objective = ["transform", "generate"]
+artifact_type = ["text_or_log_file", "generated_output_artifact"]
+expert_time_estimate_hours = 0.3
+model_tested = "GPT-5.4"
+agent_tested = "Terminus-2"
+difficulty_explanation = "The domain logic is intentionally small, but correctness depends on a precise artifact contract: count every non-empty request record, distinguish client and request-target fields, emit exact JSON types and keys, and preserve the input log."
+solution_explanation = "Read /app/access.log line by line, count non-empty records, collect the first field into a set, extract and tally the request target from each quoted request field, then write the aggregate values as the required JSON object at /app/report.json."
+verification_explanation = "Six tests map one-to-one to the six numbered success criteria: they require a regular file containing a valid JSON object, the exact key set, integer values 6 and 3, the string /index.html, and the original access-log SHA-256. tests/test.sh writes CTRF results and a binary reward under /logs/verifier/."
+
+[verifier]
+timeout_sec = 120.0
+
+[agent]
+timeout_sec = 120.0
+
+[environment]
+build_timeout_sec = 600.0
+cpus = 1
+memory_mb = 2048
+storage_mb = 10240
+gpus = 0
+allow_internet = false
+mcp_servers = []
