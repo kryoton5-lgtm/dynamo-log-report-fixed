@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Chapter 6 MCQ Quiz</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #ffffff;
+    font-family: Verdana, Geneva, sans-serif;
+    font-size: 17px;
+    color: #1a1a1a;
+    -webkit-text-size-adjust: 100%;
+  }
+  #app {
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 16px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  header {
+    text-align: center;
+    padding: 10px 0 16px 0;
+    border-bottom: 3px solid #2b6cb0;
+    margin-bottom: 16px;
+  }
+  header h1 {
+    font-size: 20px;
+    margin: 0 0 4px 0;
+    color: #2b6cb0;
+  }
+  header p {
+    margin: 0;
+    font-size: 14px;
+    color: #555;
+  }
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .pill {
+    background: #f0f4f8;
+    border: 1px solid #d5dee6;
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size: 14px;
+    font-weight: bold;
+    color: #2b6cb0;
+    white-space: nowrap;
+  }
+  #timer.warn { color: #c53030; border-color: #f5b5b5; background: #fdeeee; }
+  #progress-bar-outer {
+    width: 100%;
+    background: #eef2f6;
+    border-radius: 8px;
+    height: 8px;
+    overflow: hidden;
+    margin-bottom: 18px;
+  }
+  #progress-bar-inner {
+    height: 100%;
+    background: #2b6cb0;
+    width: 0%;
+    transition: width 0.3s ease;
+  }
+  #timer-bar-outer {
+    width: 100%;
+    background: #eef2f6;
+    border-radius: 8px;
+    height: 6px;
+    overflow: hidden;
+    margin-bottom: 18px;
+  }
+  #timer-bar-inner {
+    height: 100%;
+    background: #38a169;
+    width: 100%;
+    transition: width 1s linear;
+  }
+  #timer-bar-inner.warn { background: #c53030; }
+  .question-box {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 18px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    flex: 1;
+  }
+  .qnum {
+    font-size: 14px;
+    color: #888;
+    margin-bottom: 6px;
+    font-weight: bold;
+  }
+  .qtext {
+    font-size: 17px;
+    font-weight: bold;
+    margin-bottom: 18px;
+    line-height: 1.4;
+    color: #1a1a1a;
+  }
+  .option {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: #f7fafc;
+    border: 2px solid #dde5ec;
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    font-family: Verdana, Geneva, sans-serif;
+    font-size: 17px;
+    color: #1a1a1a;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .option:active { background: #eaf1f8; }
+  .option.correct {
+    background: #e6f7ec;
+    border-color: #38a169;
+    color: #1e5f38;
+    font-weight: bold;
+  }
+  .option.wrong {
+    background: #fdecec;
+    border-color: #c53030;
+    color: #7a1f1f;
+    font-weight: bold;
+  }
+  .option.disabled {
+    pointer-events: none;
+    opacity: 0.85;
+  }
+  .option.faded {
+    pointer-events: none;
+    opacity: 0.55;
+  }
+  #explanation {
+    display: none;
+    margin-top: 12px;
+    padding: 12px 14px;
+    background: #fffbea;
+    border: 1px solid #f0e2a3;
+    border-radius: 10px;
+    font-size: 15px;
+    color: #6b5900;
+    line-height: 1.4;
+  }
+  #explanation b { color: #4a3f00; }
+  .controls {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 16px;
+  }
+  #nextBtn {
+    background: #2b6cb0;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 26px;
+    font-size: 17px;
+    font-family: Verdana, Geneva, sans-serif;
+    font-weight: bold;
+    cursor: pointer;
+    display: none;
+  }
+  #nextBtn:active { background: #245a92; }
+  #startScreen, #resultScreen {
+    text-align: center;
+    padding: 30px 16px;
+  }
+  #startScreen h2, #resultScreen h2 {
+    color: #2b6cb0;
+    font-size: 22px;
+  }
+  #startScreen p, #resultScreen p {
+    font-size: 16px;
+    line-height: 1.5;
+    color: #333;
+  }
+  .bigBtn {
+    background: #2b6cb0;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 14px 30px;
+    font-size: 18px;
+    font-family: Verdana, Geneva, sans-serif;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 14px;
+  }
+  .bigBtn:active { background: #245a92; }
+  #scoreboard {
+    margin-top: 22px;
+    text-align: left;
+    background: #f7fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 14px;
+    max-height: 320px;
+    overflow-y: auto;
+  }
+  #scoreboard table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  #scoreboard th, #scoreboard td { padding: 6px 4px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+  #scoreboard th { color: #2b6cb0; }
+  .tag-correct { color: #1e5f38; font-weight: bold; }
+  .tag-wrong { color: #7a1f1f; font-weight: bold; }
+  .tag-timeout { color: #a06a00; font-weight: bold; }
+  .scoreSummary {
+    font-size: 46px;
+    font-weight: bold;
+    color: #2b6cb0;
+    margin: 10px 0 0 0;
+  }
+  .scoreSummarySub {
+    font-size: 16px;
+    color: #555;
+    margin-bottom: 6px;
+  }
+  footer {
+    text-align: center;
+    font-size: 12px;
+    color: #999;
+    padding: 16px 0 6px 0;
+  }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>NISM Series V-A &mdash; Chapter 6</h1>
+    <p>Fund Distribution and Channel Management Practices</p>
+  </header>
+
+  <div id="startScreen">
+    <h2>Ready to test your knowledge?</h2>
+    <p>50 questions &middot; 60 seconds per question &middot; Answers are shuffled each time.<br>
+    Click Next any time after answering to move on &mdash; no need to wait for the timer.</p>
+    <button class="bigBtn" id="startBtn">Start Quiz</button>
+  </div>
+
+  <div id="quizScreen" class="hidden">
+    <div class="topbar">
+      <div class="pill" id="qCounter">Question 1 / 50</div>
+      <div class="pill" id="timer">60s</div>
+      <div class="pill" id="scorePill">Score: 0</div>
+    </div>
+    <div id="progress-bar-outer"><div id="progress-bar-inner"></div></div>
+    <div id="timer-bar-outer"><div id="timer-bar-inner"></div></div>
+
+    <div class="question-box">
+      <div class="qnum" id="qnum"></div>
+      <div class="qtext" id="qtext"></div>
+      <div id="options"></div>
+      <div id="explanation"></div>
+      <div class="controls">
+        <button id="nextBtn">Next Question &rarr;</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="resultScreen" class="hidden">
+    <h2>Quiz Complete!</h2>
+    <div class="scoreSummary" id="finalScore">0 / 50</div>
+    <div class="scoreSummarySub" id="finalPercent"></div>
+    <button class="bigBtn" id="restartBtn">Play Again</button>
+    <div id="scoreboard">
+      <table>
+        <thead>
+          <tr><th>#</th><th>Result</th><th>Time Taken</th></tr>
+        </thead>
+        <tbody id="scoreboardBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <footer>Works offline in any browser &mdash; desktop, Android &amp; iPhone/Safari.</footer>
+</div>
+
+<script>
+const QUESTIONS_RAW = [{"q": "What is the primary role of a mutual fund distributor as described in the chapter?", "options": ["To assess the investor's needs, resources and financial goals and identify suitable mutual fund schemes", "To manage the portfolio of securities within the mutual fund scheme", "To determine the daily NAV of the mutual fund scheme", "To decide the investment objective of a mutual fund scheme"], "correct": "To assess the investor's needs, resources and financial goals and identify suitable mutual fund schemes", "explanation": "The distributor analyses the investor's situation and arrives at a suitable asset allocation plan; the fund manager separately analyses market factors to build the scheme's portfolio."}, {"q": "Which of the following best describes the 'non-individual' mutual fund distribution channel?", "options": ["Entities such as banks, NBFCs, national/regional distributors and stockbroking firms that distribute mutual funds", "Distribution done solely by a single individual agent without any staff", "Distribution only through post offices", "Distribution restricted to AMC employees only"], "correct": "Entities such as banks, NBFCs, national/regional distributors and stockbroking firms that distribute mutual funds", "explanation": "Non-individual distributors are organised entities operating through their own branches/employees or a network of sub-agents, unlike the individual channel."}, {"q": "Which two institutions historically built India's large individual-agent distribution network, as referenced in the chapter?", "options": ["Life Insurance Corporation of India (LIC) and Unit Trust of India (UTI)", "State Bank of India (SBI) and Reserve Bank of India (RBI)", "National Stock Exchange (NSE) and Bombay Stock Exchange (BSE)", "SEBI and AMFI"], "correct": "Life Insurance Corporation of India (LIC) and Unit Trust of India (UTI)", "explanation": "Both LIC and UTI depended on a huge force of individual agents, who also went on to distribute small savings products."}, {"q": "In the non-individual distribution channel, how do sub-agents typically earn income, as opposed to employees of the distribution firm?", "options": ["Sub-agents earn commission linked to the business they generate, while employees earn a fixed salary", "Sub-agents earn a fixed salary while employees earn commission", "Both sub-agents and employees earn only commission", "Both sub-agents and employees earn only a fixed salary"], "correct": "Sub-agents earn commission linked to the business they generate, while employees earn a fixed salary", "explanation": "Employees represent a fixed cost to the firm; sub-agents represent a variable cost, being paid commission tied to business generated."}, {"q": "Which category of banks was the first to enter the mutual fund distribution business in India?", "options": ["Multinational banks", "Public sector banks", "Cooperative banks", "Regional rural banks"], "correct": "Multinational banks", "explanation": "Within the banking structure, multinational banks entered mutual fund distribution first, followed later by private and public sector banks."}, {"q": "SEBI's guidelines for digital/online-only mutual fund distribution platforms without a physical office are relevant for:", "options": ["Execution Only Platforms (EOP)", "Common Transaction Platforms", "Registrar and Transfer Agent (RTA) Platforms", "Points of Service (PoS)"], "correct": "Execution Only Platforms (EOP)", "explanation": "SEBI has provided guidelines for Execution Only Platforms (EOP) which are relevant for digital/online mutual fund distribution platforms."}, {"q": "NSE's mutual fund transaction platform is known as:", "options": ["NMF II Platform", "BSE STAR Mutual Fund Platform", "MF Utilities", "MFCentral"], "correct": "NMF II Platform", "explanation": "NSE's platform is called the NMF II Platform, while BSE's equivalent is the BSE STAR Mutual Funds Platform."}, {"q": "On the stock exchange mutual fund transaction platforms, who bears the responsibility for settlement?", "options": ["The Asset Management Company (AMC)", "The stock exchange", "The distributor", "The clearing member alone"], "correct": "The Asset Management Company (AMC)", "explanation": "The exchange only offers an order-routing system between investors and the AMC and does not offer a settlement guarantee; settlement responsibility rests with the AMC."}, {"q": "Which entity can process only redemption requests (and not purchases) on the stock exchange mutual fund transaction platforms?", "options": ["Depository participants", "Clearing members", "Trading members", "Registrar and Transfer Agents (RTAs)"], "correct": "Depository participants", "explanation": "Depository participants can process redemption requests only, whereas trading and clearing members can handle both purchase and redemption transactions."}, {"q": "SEBI's circular dated February 26, 2020 allowed investors to:", "options": ["Directly access stock exchange infrastructure to purchase and redeem mutual fund units from the AMC", "Trade mutual fund units through cryptocurrency exchanges", "Bypass KYC requirements for exchange-traded mutual fund transactions", "Receive a rebate on NAV-based transaction charges"], "correct": "Directly access stock exchange infrastructure to purchase and redeem mutual fund units from the AMC", "explanation": "This circular allowed investors to directly access stock exchange infrastructure for purchase and redemption of mutual fund units from AMCs."}, {"q": "What unique identifier is allotted to an investor upon registering with MF Utilities (MFU)?", "options": ["Common Account Number (CAN)", "AMFI Registration Number (ARN)", "Employee Unique Identification Number (EUIN)", "Permanent Retirement Account Number (PRAN)"], "correct": "Common Account Number (CAN)", "explanation": "Investors registering on MFU are allotted a Common Account Number (CAN) under which all their mutual fund holdings are consolidated."}, {"q": "MFCentral has been developed, under SEBI mandate, by which entities?", "options": ["CAMS and KFintech", "NSE and BSE", "AMFI and SEBI", "RBI and SEBI"], "correct": "CAMS and KFintech", "explanation": "MFCentral is a unified digital platform developed by India's largest registrars, CAMS and KFintech, under SEBI mandate."}, {"q": "Which of the following is NOT among the functions offered by MFCentral?", "options": ["Underwriting new mutual fund scheme launches", "Consolidated portfolio view across different AMCs", "Paperless service requests such as KYC and bank mandate updates", "Generating Consolidated Account Statements (CAS)"], "correct": "Underwriting new mutual fund scheme launches", "explanation": "MFCentral offers portfolio consolidation, service requests, transactions, folio management and CAS generation — it does not underwrite mutual fund schemes."}, {"q": "Which of the following are examples of 'new-age investment platforms' mentioned in the chapter?", "options": ["Groww, Kuvera, Paytm Money and Coin", "NSE, BSE, MCX and NCDEX", "LIC, UTI, GIC and SBI", "CAMS, KFintech, Karvy and Sundaram BNP"], "correct": "Groww, Kuvera, Paytm Money and Coin", "explanation": "These technology-based platforms let investors invest in mutual funds (including direct plans) alongside stocks and bonds, with minimal paperwork."}, {"q": "To become a mutual fund distributor in India, obtaining certification from which body is mandatory?", "options": ["National Institute of Securities Markets (NISM)", "Securities and Exchange Board of India (SEBI)", "Reserve Bank of India (RBI)", "Insurance Regulatory and Development Authority of India (IRDAI)"], "correct": "National Institute of Securities Markets (NISM)", "explanation": "SEBI has mandated that distributors hold a valid certification from NISM by passing the NISM-Series-V-A examination."}, {"q": "Individuals who had attained the age of 50 years, or had at least 10 years of relevant experience, as of May 31, 2010, can obtain MFD certification through:", "options": ["Continuing Professional Education (CPE) classroom credits specified by NISM, instead of the NISM examination", "An online-only test without any classroom training", "Automatic grandfathering with no further requirement whatsoever", "A written recommendation letter from an empanelling AMC"], "correct": "Continuing Professional Education (CPE) classroom credits specified by NISM, instead of the NISM examination", "explanation": "Such individuals can obtain certification either by passing the NISM examination or by qualifying for CPE through NISM-specified classroom credits."}, {"q": "The Know Your Distributor (KYD) process is administered through which point of service?", "options": ["CAMS-PoS (Computer Age Management Services-Points of Service)", "An NSDL depository participant", "An RBI branch office", "An Income Tax PAN service centre"], "correct": "CAMS-PoS (Computer Age Management Services-Points of Service)", "explanation": "KYD document verification and biometric capture are carried out at the CAMS-PoS."}, {"q": "The biometric verification carried out under the KYD process involves capturing the impression of:", "options": ["The index finger of the right hand of the ARN holder", "The thumb of the left hand", "A full ten-finger scan", "An iris scan"], "correct": "The index finger of the right hand of the ARN holder", "explanation": "The KYD biometric process consists of taking the impression of the index finger of the right hand of the ARN holder."}, {"q": "What is the minimum age requirement for obtaining an AMFI Registration Number (ARN)?", "options": ["18 years", "21 years", "25 years", "30 years"], "correct": "18 years", "explanation": "The minimum age prescribed for obtaining an ARN is 18 years."}, {"q": "An employee of an AMC-empanelled institutional distributor who sells mutual funds must obtain:", "options": ["An Employee Unique Identification Number (EUIN) after clearing NISM certification, without needing a separate individual ARN", "A separate individual ARN in addition to the institution's ARN", "No certification at all, since the institution's ARN suffices", "A license from the Reserve Bank of India"], "correct": "An Employee Unique Identification Number (EUIN) after clearing NISM certification, without needing a separate individual ARN", "explanation": "Employees of institutional distributors need an EUIN (after clearing the NISM exam); no separate ARN is required since they operate under the institution's ARN."}, {"q": "With effect from October 1, 2024, applications for grant of ARN and EUIN are accepted:", "options": ["Only through the online mode via the AMFI website", "Only through the paper-based process at CAMS-PoS", "Only via email correspondence with SEBI", "Through either online or paper mode, at the applicant's discretion"], "correct": "Only through the online mode via the AMFI website", "explanation": "AMFI has discontinued the paper-based process; applications are accepted only online via www.amfiindia.com."}, {"q": "Trail commission payable to a mutual fund distributor is calculated as a percentage of:", "options": ["The net assets attributable to the units sold by the distributor, computed on daily balances", "The original amount mobilised at the time of investment only", "The face value of the units, irrespective of NAV movement", "The redemption amount only"], "correct": "The net assets attributable to the units sold by the distributor, computed on daily balances", "explanation": "Trail commission is calculated on daily net-asset balances and paid out periodically as per the agreement with the AMC."}, {"q": "As per SEBI's MF Master Circular issued on March 20, 2026, AMCs are required to adopt:", "options": ["A full trail model of commission, without payment of any upfront commission or upfronting of trail commission", "An upfront-commission-only model", "A hybrid model combining upfront and trail commission equally", "A one-time flat-fee model regardless of AUM"], "correct": "A full trail model of commission, without payment of any upfront commission or upfronting of trail commission", "explanation": "AMCs must adopt a full trail commission model across all schemes, with no upfront payment or upfronting of trail commission in any form."}, {"q": "Trail commission continues to be paid to a mutual fund distributor for:", "options": ["As long as the investor's money remains invested in the fund, unlike time-limited insurance agent commissions", "A maximum period of 5 years from the date of investment", "Only the first year following the investment", "Until the distributor's ARN is renewed, irrespective of whether the investor still holds the units"], "correct": "As long as the investor's money remains invested in the fund, unlike time-limited insurance agent commissions", "explanation": "Unlike insurance commissions paid for a limited number of years, trail commission continues for as long as the investor's money stays invested in the scheme."}, {"q": "Is commission payable to a mutual fund distributor for investments made in his or her own name (self-business)?", "options": ["No, no commission is payable to a distributor on his or her own investments", "Yes, full commission is payable on self-business", "Yes, but only 50% of the standard commission rate applies", "Only trail commission (not upfront) is payable on self-business"], "correct": "No, no commission is payable to a distributor on his or her own investments", "explanation": "Commission is payable only for mobilising money from clients; no commission is payable for the distributor's own investments."}, {"q": "Under the revised SEBI framework, the maximum additional commission payable for a lump sum first application by an eligible new investor is:", "options": ["1% of the amount, subject to a maximum of Rs. 2,000, provided the investor remains invested for at least one year", "2% of the amount, with no monetary cap", "A flat Rs. 5,000 irrespective of the investment amount", "0.5% of the amount, subject to a maximum of Rs. 1,000"], "correct": "1% of the amount, subject to a maximum of Rs. 2,000, provided the investor remains invested for at least one year", "explanation": "For lump sum investments, the additional commission is 1% of the first application amount, capped at Rs. 2,000, conditional on a minimum one-year holding period."}, {"q": "The additional distribution commission for onboarding new investors from B-30 cities/women investors is funded from:", "options": ["The 2 basis points on daily net assets that AMCs set apart annually for investor education, awareness and financial inclusion", "A separate SEBI-administered subsidy fund", "The exit load collected from investors", "The AMC's own management fee, without any cap"], "correct": "The 2 basis points on daily net assets that AMCs set apart annually for investor education, awareness and financial inclusion", "explanation": "This additional commission is paid from the mandated 2-bps investor-education/financial-inclusion allocation, subject to claw-back provisions."}, {"q": "Which category of investors is eligible for the additional commission incentive described in the chapter?", "options": ["New individual investors (new PAN) from B-30 cities, and new women individual investors from both Top-30 and B-30 cities", "All existing investors, regardless of city or gender", "Only institutional investors located in B-30 cities", "Only investors making redemptions from B-30 cities"], "correct": "New individual investors (new PAN) from B-30 cities, and new women individual investors from both Top-30 and B-30 cities", "explanation": "Eligible inflows are limited to new-PAN individual investors from B-30 cities (industry level) and new women individual investors from Top-30 and B-30 cities."}, {"q": "Can a distributor claim both the B-30 city incentive and the women-investor incentive for the very same investor/investment?", "options": ["No, dual incentives for the same investor/investment are not permitted", "Yes, both can be claimed simultaneously without restriction", "Yes, but only if the investment exceeds Rs. 5 lakh", "Yes, provided AMFI approves it in writing"], "correct": "No, dual incentives for the same investor/investment are not permitted", "explanation": "SEBI's framework explicitly disallows dual incentives being claimed for the same investor or investment."}, {"q": "As per SEBI's August 2025 circular, which of the following has been withdrawn?", "options": ["The transaction charges framework requiring investors to bear charges/upfront commission on subscriptions above Rs. 10,000", "The trail commission payable to mutual fund distributors", "The requirement for distributors to hold NISM certification", "The KYD requirement applicable to distributors"], "correct": "The transaction charges framework requiring investors to bear charges/upfront commission on subscriptions above Rs. 10,000", "explanation": "SEBI's August 2025 circular withdrew the transaction charges framework, removing investor-borne charges and upfront commission requirements."}, {"q": "Under the revised framework, upfronting of trail commission is permitted only for:", "options": ["Inflows through Systematic Investment Plans (SIPs)", "Lump sum investments above Rs. 1 lakh", "Redemptions processed through stock exchange platforms", "Investments made by Non-Resident Indians (NRIs)"], "correct": "Inflows through Systematic Investment Plans (SIPs)", "explanation": "Upfronting of trail commission is allowed only in the case of inflows through SIPs."}, {"q": "Under the GST reverse charge mechanism as applicable to mutual fund distributor commissions, who is liable to pay tax when procuring services from an unregistered supplier?", "options": ["The registered recipient of the service", "The unregistered supplier", "The Government directly, with no liability on either party", "The RTA processing the commission payment"], "correct": "The registered recipient of the service", "explanation": "Under Section 9(4) of the CGST Act and Section 5(4) of the IGST Act, the registered recipient pays tax on procurements from unregistered suppliers under reverse charge."}, {"q": "GST registration is compulsory for a mutual fund distributor whose annual turnover exceeds:", "options": ["Rs. 20 lakhs", "Rs. 5 lakhs", "Rs. 50 lakhs", "Rs. 1 crore"], "correct": "Rs. 20 lakhs", "explanation": "GST is payable by any person making taxable supplies whose annual turnover exceeds Rs. 20 lakhs."}, {"q": "SEBI mandates commission disclosure by AMCs on their website for distributors meeting which of the following criteria (among others)?", "options": ["Multiple points of presence — more than 20 locations", "Exactly 5 branch offices", "A minimum of 2 years in the distribution business", "At least 100 registered investors"], "correct": "Multiple points of presence — more than 20 locations", "explanation": "Distributors with more than 20 locations are among those for whom AMCs must disclose commission and expense data."}, {"q": "As per commission disclosure norms, a distributor's commission needs disclosure if the commission received across the industry exceeds:", "options": ["Rs. 1 crore per annum", "Rs. 10 lakh per annum", "Rs. 25 lakh per annum", "Rs. 5 crore per annum"], "correct": "Rs. 1 crore per annum", "explanation": "One of the disclosure triggers is commission received of over Rs. 1 crore per annum across the industry."}, {"q": "As per commission disclosure norms, a distributor's commission from a single AMC needs disclosure if it exceeds:", "options": ["Rs. 50 lakhs", "Rs. 10 lakhs", "Rs. 1 crore", "Rs. 5 lakhs"], "correct": "Rs. 50 lakhs", "explanation": "Another disclosure trigger is commission received of over Rs. 50 lakh from a single Mutual Fund/AMC."}, {"q": "An AMC is required to carry out additional due diligence of a distributor if the distributor's portfolio turnover ratio is:", "options": ["More than two times the industry average", "Less than half the industry average", "Exactly equal to the industry average", "Not linked to due diligence requirements at all"], "correct": "More than two times the industry average", "explanation": "Where a distributor's portfolio turnover ratio exceeds twice the industry average, AMCs are required to conduct additional due diligence."}, {"q": "Which of the following is a 'fit and proper' due diligence factor considered by AMCs at the time of empanelling distributors?", "options": ["Business model, experience and proficiency in the business", "The distributor's personal investment portfolio composition", "The distributor's political affiliations", "The distributor's marital status"], "correct": "Business model, experience and proficiency in the business", "explanation": "'Fit and proper' criteria include business model, experience/proficiency, and record of regulatory levies, penalties and legal suits, among other factors."}, {"q": "In the due diligence framework, which processes must be organisationally delinked from sales and relationship management?", "options": ["Customer risk/investment objective evaluation, and MF scheme evaluation for determining appropriateness to customer risk categories", "Payment of trail commission to the distributor", "KYD document verification", "ARN renewal processing"], "correct": "Customer risk/investment objective evaluation, and MF scheme evaluation for determining appropriateness to customer risk categories", "explanation": "Organisational controls must ensure that customer risk evaluation and scheme-appropriateness evaluation are delinked from sales/relationship management personnel."}, {"q": "Under the SEBI (Investment Advisers) Regulations, 2013, mutual fund distributors are exempt from registering as investment advisers provided:", "options": ["The investment advice given is incidental to the primary activity of mutual fund distribution", "They have held an ARN for more than 5 years", "They have completed a separate advisory certification", "They operate only in the execution-only mode"], "correct": "The investment advice given is incidental to the primary activity of mutual fund distribution", "explanation": "The exemption applies to AMFI-registered distributors whose advice to clients is incidental to their primary distribution activity."}, {"q": "In the 'advisory' mode of a distributor-client relationship, the guiding principle to be followed is:", "options": ["Appropriateness — selling only the product identified as best suited for the investor within a defined upper ceiling of risk appetite", "Maximising commission earned by the distributor", "Offering the highest-yielding product regardless of risk", "Selling only direct plans of mutual fund schemes"], "correct": "Appropriateness — selling only the product identified as best suited for the investor within a defined upper ceiling of risk appetite", "explanation": "Advisory relationships are governed by the principle of appropriateness, with no exceptions permitted."}, {"q": "In an 'execution only' transaction where the distributor believes the product is unsuitable for the customer, what must the distributor do?", "options": ["Provide written communication of the unsuitability (duly acknowledged by the investor) and obtain confirmation that the transaction is being executed on an 'execution only' basis", "Refuse to execute the transaction under any circumstances", "Automatically re-categorise the transaction as 'advisory'", "Charge the investor an additional risk-premium fee"], "correct": "Provide written communication of the unsuitability (duly acknowledged by the investor) and obtain confirmation that the transaction is being executed on an 'execution only' basis", "explanation": "The distributor must communicate the unsuitability in writing (with investor acknowledgement) and obtain confirmation that the transaction is proceeding on an execution-only basis."}, {"q": "How many categories of customer relationship/transaction are permitted for a mutual fund distributor, as per the due diligence framework?", "options": ["Two — advisory and execution only", "Three — advisory, execution only, and hybrid", "One — advisory only", "Four, including a discretionary category"], "correct": "Two — advisory and execution only", "explanation": "The framework explicitly states there shall be no third categorisation of customer relationship or transaction beyond advisory and execution only."}, {"q": "As per the SEBI (Prohibition of Fraudulent and Unfair Trade Practices relating to Securities Market) Regulations, which of the following constitutes mis-selling of mutual fund units?", "options": ["Not taking reasonable care to ensure the suitability of the scheme to the buyer", "Disclosing all risk factors clearly to the investor", "Recommending a scheme after assessing the investor's financial goals", "Providing periodic account statements to the investor"], "correct": "Not taking reasonable care to ensure the suitability of the scheme to the buyer", "explanation": "Mis-selling includes false/misleading statements, concealment of material facts or risk factors, and failure to ensure suitability of the scheme to the buyer."}, {"q": "On the death of a mutual fund distributor (MFD), commission from existing investments continues to be paid to:", "options": ["The registered nominee, or legal heirs where no nominee is registered, who receive it as trustee for the legal heirs", "AMFI, as a lapsed benefit", "No one; the commission is forfeited entirely", "The AMC's own reserve fund"], "correct": "The registered nominee, or legal heirs where no nominee is registered, who receive it as trustee for the legal heirs", "explanation": "Commission is paid to nominees or, absent a nominee, to legal heirs, who hold it in trust for the legal heirs of the deceased MFD."}, {"q": "Is it mandatory for a nominee/legal heir to hold an ARN in order to claim commission on the death of an MFD?", "options": ["No, a nominee/legal heir need not be an ARN holder to claim and receive commission", "Yes, without a valid ARN no commission can be claimed", "Yes, but only if the claim is made within 30 days of the death", "Only non-individual legal heirs are required to hold an ARN"], "correct": "No, a nominee/legal heir need not be an ARN holder to claim and receive commission", "explanation": "The chapter explicitly states that a nominee/legal heir need not be an ARN holder to claim and receive commission."}, {"q": "For a nominee/legal heir to get the AUM transferred into their own account (rather than merely receiving commission as trustee), what is required?", "options": ["A specific request from the investor to transfer the assets, and the nominee/legal heir must hold a valid ARN", "Automatic transfer within 15 days of death, without any investor consent", "A court order is mandatory in every case", "No such transfer is ever permitted; only commission as trustee is allowed"], "correct": "A specific request from the investor to transfer the assets, and the nominee/legal heir must hold a valid ARN", "explanation": "Assets can be transferred to a nominee/legal heir's own account only on a specific investor request, and only if that person is a valid ARN holder."}, {"q": "When an investor changes the distributor code on a folio, what happens to commission for the intervening period?", "options": ["No commission is payable to either the old or new distributor, and AMCs may pay trail commission to the new distributor only after a 12-month cooling-off period", "Full commission continues to be paid to the old distributor throughout", "Commission is split equally between the old and new distributor immediately", "Commission to the new distributor is escalated immediately upon the change"], "correct": "No commission is payable to either the old or new distributor, and AMCs may pay trail commission to the new distributor only after a 12-month cooling-off period", "explanation": "To discourage inducement of code changes, no commission is payable to either distributor, with the new distributor becoming eligible for trail commission only after a 12-month cooling-off period."}, {"q": "Which of the following is a valid ground on which a distributor may initiate a change in distributor code across client folios?", "options": ["A change in the legal status of the distributor, such as converting from an individual to a partnership firm", "The distributor wishing to boost commission income", "A client requesting a scheme with a lower expense ratio", "A change in the AMC's fund manager"], "correct": "A change in the legal status of the distributor, such as converting from an individual to a partnership firm", "explanation": "Permitted grounds include change in legal status/name, merger/acquisition/consolidation, AUM consolidation within family, and transfer of business."}, {"q": "For an AUM transfer upon change of distributor code (business transfer), what condition applies regarding the old ARN?", "options": ["The old ARN must be surrendered, and no further business can be conducted under it once the AUM transfer is complete", "The old ARN remains active indefinitely for future use", "The old ARN is automatically merged into the new distributor's ARN", "The old ARN can be reused after a 6-month waiting period"], "correct": "The old ARN must be surrendered, and no further business can be conducted under it once the AUM transfer is complete", "explanation": "Once the entire AUM has been transferred to a valid, KYD-compliant ARN holder, the old ARN must be surrendered and cannot be used for further business."}];
+
+const TIME_LIMIT = 60; // seconds per question
+
+let quizOrder = [];      // shuffled question objects with shuffled options
+let currentIndex = 0;
+let score = 0;
+let timerInterval = null;
+let timeLeft = TIME_LIMIT;
+let answered = false;
+let results = [];        // per-question log for scoreboard
+
+const startScreen = document.getElementById('startScreen');
+const quizScreen = document.getElementById('quizScreen');
+const resultScreen = document.getElementById('resultScreen');
+const startBtn = document.getElementById('startBtn');
+const restartBtn = document.getElementById('restartBtn');
+const nextBtn = document.getElementById('nextBtn');
+const qCounter = document.getElementById('qCounter');
+const timerEl = document.getElementById('timer');
+const timerBarInner = document.getElementById('timer-bar-inner');
+const progressBarInner = document.getElementById('progress-bar-inner');
+const scorePill = document.getElementById('scorePill');
+const qnumEl = document.getElementById('qnum');
+const qtextEl = document.getElementById('qtext');
+const optionsEl = document.getElementById('options');
+const explanationEl = document.getElementById('explanation');
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function buildQuiz() {
+  const qs = shuffle(QUESTIONS_RAW);
+  quizOrder = qs.map(q => {
+    const shuffledOptions = shuffle(q.options);
+    return {
+      question: q.q,
+      correctAnswer: q.correct,
+      explanation: q.explanation,
+      options: shuffledOptions
+    };
+  });
+}
+
+function startQuiz() {
+  buildQuiz();
+  currentIndex = 0;
+  score = 0;
+  results = [];
+  startScreen.classList.add('hidden');
+  resultScreen.classList.add('hidden');
+  quizScreen.classList.remove('hidden');
+  showQuestion();
+}
+
+function showQuestion() {
+  answered = false;
+  clearInterval(timerInterval);
+  timeLeft = TIME_LIMIT;
+  nextBtn.style.display = 'none';
+  explanationEl.style.display = 'none';
+  timerEl.classList.remove('warn');
+  timerBarInner.classList.remove('warn');
+  timerBarInner.style.width = '100%';
+
+  const q = quizOrder[currentIndex];
+  qCounter.textContent = `Question ${currentIndex + 1} / ${quizOrder.length}`;
+  scorePill.textContent = `Score: ${score}`;
+  qnumEl.textContent = `Question ${currentIndex + 1}`;
+  qtextEl.textContent = q.question;
+  progressBarInner.style.width = `${(currentIndex / quizOrder.length) * 100}%`;
+
+  optionsEl.innerHTML = '';
+  q.options.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'option';
+    btn.textContent = opt;
+    btn.addEventListener('click', () => selectAnswer(opt, btn));
+    optionsEl.appendChild(btn);
+  });
+
+  timerEl.textContent = `${timeLeft}s`;
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    timerEl.textContent = `${timeLeft}s`;
+    timerBarInner.style.width = `${(timeLeft / TIME_LIMIT) * 100}%`;
+    if (timeLeft <= 10) {
+      timerEl.classList.add('warn');
+      timerBarInner.classList.add('warn');
+    }
+    if (timeLeft <= 0) {
+      clearInterval(timerInterval);
+      handleTimeout();
+    }
+  }, 1000);
+}
+
+function selectAnswer(selected, btnEl) {
+  if (answered) return;
+  answered = true;
+  clearInterval(timerInterval);
+
+  const q = quizOrder[currentIndex];
+  const timeTaken = TIME_LIMIT - timeLeft;
+  const isCorrect = selected === q.correctAnswer;
+  if (isCorrect) score++;
+
+  Array.from(optionsEl.children).forEach(b => {
+    b.classList.add('disabled');
+    if (b.textContent === q.correctAnswer) {
+      b.classList.add('correct');
+    } else if (b === btnEl && !isCorrect) {
+      b.classList.add('wrong');
+    } else {
+      b.classList.add('faded');
+    }
+  });
+
+  explanationEl.style.display = 'block';
+  explanationEl.innerHTML = `<b>${isCorrect ? 'Correct!' : 'Incorrect.'}</b> ${q.explanation}`;
+
+  scorePill.textContent = `Score: ${score}`;
+  nextBtn.style.display = 'inline-block';
+
+  results.push({
+    question: q.question,
+    result: isCorrect ? 'Correct' : 'Wrong',
+    timeTaken: timeTaken + 's'
+  });
+}
+
+function handleTimeout() {
+  if (answered) return;
+  answered = true;
+  const q = quizOrder[currentIndex];
+
+  Array.from(optionsEl.children).forEach(b => {
+    b.classList.add('disabled');
+    if (b.textContent === q.correctAnswer) {
+      b.classList.add('correct');
+    } else {
+      b.classList.add('faded');
+    }
+  });
+
+  explanationEl.style.display = 'block';
+  explanationEl.innerHTML = `<b>Time's up!</b> ${q.explanation}`;
+
+  nextBtn.style.display = 'inline-block';
+
+  results.push({
+    question: q.question,
+    result: 'Timeout',
+    timeTaken: TIME_LIMIT + 's'
+  });
+}
+
+function nextQuestion() {
+  currentIndex++;
+  if (currentIndex >= quizOrder.length) {
+    showResults();
+  } else {
+    showQuestion();
+  }
+}
+
+function showResults() {
+  clearInterval(timerInterval);
+  quizScreen.classList.add('hidden');
+  resultScreen.classList.remove('hidden');
+  progressBarInner.style.width = '100%';
+
+  document.getElementById('finalScore').textContent = `${score} / ${quizOrder.length}`;
+  const pct = Math.round((score / quizOrder.length) * 100);
+  document.getElementById('finalPercent').textContent = `${pct}% correct`;
+
+  const tbody = document.getElementById('scoreboardBody');
+  tbody.innerHTML = '';
+  results.forEach((r, i) => {
+    const tr = document.createElement('tr');
+    const cls = r.result === 'Correct' ? 'tag-correct' : (r.result === 'Wrong' ? 'tag-wrong' : 'tag-timeout');
+    tr.innerHTML = `<td>${i + 1}</td><td class="${cls}">${r.result}</td><td>${r.timeTaken}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+startBtn.addEventListener('click', startQuiz);
+restartBtn.addEventListener('click', startQuiz);
+nextBtn.addEventListener('click', nextQuestion);
+</script>
+</body>
+</html>
